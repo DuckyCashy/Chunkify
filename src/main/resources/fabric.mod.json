@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "chunkify",
+  "version": "${version}",
+  "name": "Chunkify",
+  "description": "Optimizes Minecraft world creation, loading, chunk management, and saving.",
+  "authors": [
+    "DuckyCashy"
+  ],
+  "license": "GPL-3.0-only",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "xyz.duckycash.chunkify.Chunkify"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "minecraft": ">=${minecraft_version}",
+    "java": ">=25"
+  }
+}

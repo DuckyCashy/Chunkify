@@ -1,11 +1,10 @@
 <div align="center">
 
   <!-- Banner -->
-  <img src="BANNER_URL_HERE" width="100%" alt="Chunkify Banner">
+  <img src="https://github.com/DuckyCashy/Chunkify/blob/main/assets/banner.png" width="100%" alt="Chunkify Banner">
 
   <br>
 
-  # Chunkify
   ### Minecraft World Optimization
 
   [![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-blue.svg)](LICENSE)

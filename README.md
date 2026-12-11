@@ -1,2 +1,159 @@
-# Chunkify
-Chunkify is a Minecraft optimization mod focused on improving world creation, loading, saving, chunk management, and other internal world operations. It aims to make Minecraft's world systems faster and more efficient while preserving vanilla gameplay and compatibility.
+<div align="center">
+
+  <!-- Banner -->
+  <img src="BANNER_URL_HERE" width="100%" alt="Chunkify Banner">
+
+  <br>
+
+  # Chunkify
+  ### Minecraft World Optimization
+
+  [![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-blue.svg)](LICENSE)
+  [![Minecraft](https://img.shields.io/badge/Minecraft-Java%20Edition-green.svg)](https://www.minecraft.net/)
+  [![Modrinth](https://img.shields.io/badge/Modrinth-Chunkify-1bd96a?logo=modrinth&logoColor=white)](https://modrinth.com/mod/chunkify)
+  [![Status](https://img.shields.io/badge/Status-In%20Development-orange.svg)](#development-status)
+
+</div>
+
+---
+
+**Chunkify** is a Minecraft optimization mod focused on improving the internal systems responsible for **world creation, loading, saving, and chunk management**.
+
+The goal is to reduce unnecessary operations, improve resource utilization, and make world-related processes more efficient without changing vanilla gameplay.
+
+## Objectives
+
+Chunkify focuses on optimizing existing Minecraft systems rather than introducing new gameplay mechanics.
+
+- **World Creation:** Faster world creation and initialization.
+- **World Loading:** Reduced world loading times.
+- **Chunk Management:** More efficient chunk loading and unloading.
+- **World Saving:** Optimized saving and disk operations.
+- **World Switching:** Improved transitions and resource cleanup.
+- **Memory Management:** Reduced unnecessary memory allocations.
+- **Datapack Processing:** More efficient datapack and registry initialization.
+
+## Optimization Categories
+
+### World Creation
+
+Improvements to the processes involved in creating and initializing worlds.
+
+- World initialization.
+- Registry initialization.
+- Datapack processing.
+- Resource initialization.
+- Reduction of redundant operations.
+
+### World Loading
+
+Improvements to how Minecraft loads existing worlds.
+
+- Chunk deserialization.
+- Region file reading.
+- Chunk loading priorities.
+- Main-thread workload reduction.
+- Resource initialization.
+
+### World Saving
+
+Improvements to world persistence and disk operations.
+
+- Autosave operations.
+- Region file writing.
+- Modified chunk tracking.
+- Disk I/O efficiency.
+- World shutdown procedures.
+
+### Chunk Management
+
+Improvements to internal chunk handling.
+
+- Chunk loading and unloading.
+- Chunk data management.
+- Chunk caching.
+- Memory allocation.
+- Unnecessary chunk processing.
+
+### World Lifecycle
+
+Improvements to operations performed when entering, leaving, or switching worlds.
+
+- World initialization and cleanup.
+- Resource disposal.
+- World transitions.
+- Memory management.
+- Dimension transitions.
+
+### Datapack and Registry Processing
+
+Improvements to data loading and initialization.
+
+- Datapack discovery.
+- Datapack parsing.
+- Registry initialization.
+- Redundant data processing.
+- Resource preparation.
+
+## Design Principles
+
+### Vanilla Behavior
+
+Optimizations should preserve existing Minecraft mechanics and expected behavior.
+
+### Efficiency
+
+Avoid unnecessary operations, redundant processing, and inefficient resource usage.
+
+### Compatibility
+
+Maintain compatibility with vanilla worlds and other modifications wherever possible.
+
+### Reliability
+
+World data must remain safe. Performance improvements must never compromise world integrity.
+
+### Minimalism
+
+No unnecessary gameplay additions, content, or features unrelated to world optimization.
+
+## Development Status
+
+Chunkify is currently **in development**.
+
+The optimization categories listed above represent project objectives. Individual optimizations will be implemented and documented as development progresses.
+
+**Not all listed objectives are currently implemented.**
+
+## Compatibility
+
+Supported Minecraft versions and mod loaders will be documented as they are established.
+
+## Contributing
+
+Contributions, bug reports, and suggestions are welcome.
+
+When reporting issues, include:
+
+- Minecraft version.
+- Mod loader and version.
+- Relevant logs.
+- Steps to reproduce the issue.
+
+## License
+
+Chunkify is licensed under the **GNU General Public License v3.0 (GPL-3.0)**.
+
+You are free to use, study, modify, and redistribute the software under the terms of the license.
+
+See [LICENSE](LICENSE) for the full license text.
+
+---
+
+<div align="center">
+
+**Chunkify**
+
+*Improving Minecraft's world systems, one optimization at a time.*
+
+</div>

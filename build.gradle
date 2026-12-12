@@ -12,17 +12,9 @@ base {
 
 repositories {
     mavenCentral()
-
-    exclusiveContent {
-        forRepository {
-            maven {
-                name = "Modrinth"
-                url = "https://api.modrinth.com/maven"
-            }
-        }
-        filter {
-            includeGroup "maven.modrinth"
-        }
+    maven {
+        name = "Terraformers"
+        url = "https://maven.terraformersmc.com/"
     }
 }
 
@@ -31,8 +23,8 @@ dependencies {
     // Minecraft 26.1+ uses unobfuscated jars and standard Gradle configurations.
     implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 
-    // Compile against Mod Menu without making it a required runtime dependency.
-    compileOnly "maven.modrinth:mOgUt4GM:hlDwy5VJ"
+    // Compile against Mod Menu's 26.4 API without requiring it at runtime.
+    modCompileOnly "com.terraformersmc:modmenu:22.0.0-rc.1"
 }
 
 processResources {

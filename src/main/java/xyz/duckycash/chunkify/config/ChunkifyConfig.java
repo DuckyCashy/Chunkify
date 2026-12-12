@@ -33,10 +33,7 @@ public record ChunkifyConfig(
     }
 
     public static ChunkifyConfig load() {
-        Path configPath = FabricLoader.getInstance()
-                .getConfigDir()
-                .resolve(FILE_NAME);
-
+        Path configPath = configPath();
         Properties properties = new Properties();
         ChunkifyConfig defaults = defaults();
 
@@ -58,13 +55,14 @@ public record ChunkifyConfig(
         );
 
         if (!Files.exists(configPath)) {
-            loaded.save(configPath);
+            loaded.save();
         }
 
         return loaded;
     }
 
-    private void save(Path configPath) {
+    public void save() {
+        Path configPath = configPath();
         Properties properties = new Properties();
         properties.setProperty(
                 "backgroundPreparationEnabled",
@@ -81,6 +79,10 @@ public record ChunkifyConfig(
         } catch (IOException exception) {
             Chunkify.LOGGER.warn("Could not write configuration to {}.", configPath, exception);
         }
+    }
+
+    private static Path configPath() {
+        return FabricLoader.getInstance().getConfigDir().resolve(FILE_NAME);
     }
 
     private static int parseInt(Properties properties, String key, int fallback) {

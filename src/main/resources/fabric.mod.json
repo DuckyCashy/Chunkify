@@ -12,7 +12,13 @@
   "entrypoints": {
     "main": [
       "xyz.duckycash.chunkify.Chunkify"
+    ],
+    "modmenu": [
+      "xyz.duckycash.chunkify.client.ChunkifyModMenu"
     ]
+  },
+  "suggests": {
+    "modmenu": "*"
   },
   "depends": {
     "fabricloader": ">=${loader_version}",

@@ -12,13 +12,27 @@ base {
 
 repositories {
     mavenCentral()
+
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = "Modrinth"
+                url = "https://api.modrinth.com/maven"
+            }
+        }
+        filter {
+            includeGroup "maven.modrinth"
+        }
+    }
 }
 
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
-    // Minecraft 26.1+ uses unobfuscated jars, so Loom's remapping
-    // dependency configurations (modImplementation, modApi, etc.) are not used.
+    // Minecraft 26.1+ uses unobfuscated jars and standard Gradle configurations.
     implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+
+    // Compile against Mod Menu without making it a required runtime dependency.
+    compileOnly "maven.modrinth:mOgUt4GM:hlDwy5VJ"
 }
 
 processResources {

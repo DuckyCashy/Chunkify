@@ -29,4 +29,10 @@ public final class Chunkify implements ModInitializer {
         }
         return config;
     }
+
+    public static void updateConfig(ChunkifyConfig updatedConfig) {
+        config = updatedConfig;
+        config.save();
+        LOGGER.info("Chunkify configuration saved.");
+    }
 }

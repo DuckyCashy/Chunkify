@@ -16,7 +16,9 @@ repositories {
 
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
-    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    // Minecraft 26.1+ uses unobfuscated jars, so Loom's remapping
+    // dependency configurations (modImplementation, modApi, etc.) are not used.
+    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 }
 
 processResources {

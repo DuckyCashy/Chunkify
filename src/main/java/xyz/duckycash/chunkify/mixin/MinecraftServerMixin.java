@@ -3,8 +3,10 @@ package xyz.duckycash.chunkify.mixin;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.progress.LevelLoadListener;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
+import net.minecraft.world.level.storage.ServerLevelData;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -18,7 +20,14 @@ import java.util.concurrent.CompletableFuture;
 @Mixin(MinecraftServer.class)
 abstract class MinecraftServerMixin {
     @Inject(method = "setInitialSpawn", at = @At("TAIL"))
-    private static void chunkify$preloadSpawnChunks(ServerLevel level, CallbackInfo callbackInfo) {
+    private static void chunkify$preloadSpawnChunks(
+            ServerLevel level,
+            ServerLevelData levelData,
+            boolean spawnBonusChest,
+            boolean isDebug,
+            LevelLoadListener listener,
+            CallbackInfo callbackInfo
+    ) {
         int radius = Chunkify.config().spawnPreloadRadius();
         if (radius <= 0) {
             return;

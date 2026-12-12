@@ -4,7 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.chunk.ChunkStatus;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -24,14 +24,14 @@ abstract class MinecraftServerMixin {
             return;
         }
 
-        BlockPos spawnPosition = level.getSharedSpawnPos();
-        ChunkPos spawnChunk = new ChunkPos(spawnPosition);
+        BlockPos spawnPosition = level.getRespawnData().pos();
+        ChunkPos spawnChunk = new ChunkPos(spawnPosition.getX() >> 4, spawnPosition.getZ() >> 4);
         List<CompletableFuture<?>> pendingChunks = new ArrayList<>();
 
         for (int offsetX = -radius; offsetX <= radius; offsetX++) {
             for (int offsetZ = -radius; offsetZ <= radius; offsetZ++) {
-                int chunkX = spawnChunk.x + offsetX;
-                int chunkZ = spawnChunk.z + offsetZ;
+                int chunkX = spawnChunk.x() + offsetX;
+                int chunkZ = spawnChunk.z() + offsetZ;
                 pendingChunks.add(level.getChunkSource().getChunkFuture(
                         chunkX,
                         chunkZ,
@@ -48,14 +48,14 @@ abstract class MinecraftServerMixin {
                         Chunkify.LOGGER.info(
                                 "Spawn preloading completed: {} chunks around {}, {}.",
                                 requestedChunks,
-                                spawnChunk.x,
-                                spawnChunk.z
+                                spawnChunk.x(),
+                                spawnChunk.z()
                         );
                     } else {
                         Chunkify.LOGGER.warn(
                                 "Spawn preloading did not complete cleanly around {}, {}.",
-                                spawnChunk.x,
-                                spawnChunk.z,
+                                spawnChunk.x(),
+                                spawnChunk.z(),
                                 failure
                         );
                     }

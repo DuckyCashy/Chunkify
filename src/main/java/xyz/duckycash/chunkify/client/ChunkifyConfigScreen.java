@@ -71,13 +71,13 @@ public final class ChunkifyConfigScreen extends Screen {
                             maxBackgroundThreads,
                             maxQueuedTasks
                     ));
-                    this.minecraft.setScreen(parent);
+                    this.minecraft.setScreenAndShow(parent);
                 }
         ).bounds(centerX - 110, firstY + 88, 105, 20).build());
 
         this.addRenderableWidget(Button.builder(
                 Component.literal("Cancel"),
-                button -> this.minecraft.setScreen(parent)
+                button -> this.minecraft.setScreenAndShow(parent)
         ).bounds(centerX + 5, firstY + 88, 105, 20).build());
     }
 
@@ -96,6 +96,6 @@ public final class ChunkifyConfigScreen extends Screen {
 
     @Override
     public void onClose() {
-        this.minecraft.setScreen(parent);
+        this.minecraft.setScreenAndShow(parent);
     }
 }

@@ -23,8 +23,8 @@ dependencies {
     // Minecraft 26.1+ uses unobfuscated jars and standard Gradle configurations.
     implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 
-    // Compile against Mod Menu's 26.4 API without requiring it at runtime.
-    modCompileOnly "com.terraformersmc:modmenu:22.0.0-rc.1"
+    // Mod Menu's API is optional at runtime; its entrypoint is only loaded when installed.
+    implementation "com.terraformersmc:modmenu:22.0.0-rc.1"
 }
 
 processResources {

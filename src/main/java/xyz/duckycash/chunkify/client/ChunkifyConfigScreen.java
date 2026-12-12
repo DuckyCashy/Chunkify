@@ -15,6 +15,7 @@ public final class ChunkifyConfigScreen extends Screen {
     private boolean backgroundPreparationEnabled;
     private int maxBackgroundThreads;
     private int maxQueuedTasks;
+    private int spawnPreloadRadius;
 
     public ChunkifyConfigScreen(Screen parent) {
         super(Component.literal("Chunkify Settings"));
@@ -24,12 +25,13 @@ public final class ChunkifyConfigScreen extends Screen {
         this.backgroundPreparationEnabled = config.backgroundPreparationEnabled();
         this.maxBackgroundThreads = config.maxBackgroundThreads();
         this.maxQueuedTasks = config.maxQueuedTasks();
+        this.spawnPreloadRadius = config.spawnPreloadRadius();
     }
 
     @Override
     protected void init() {
         int centerX = this.width / 2;
-        int firstY = this.height / 2 - 54;
+        int firstY = this.height / 2 - 68;
 
         this.addRenderableWidget(Button.builder(
                 backgroundLabel(),
@@ -46,7 +48,7 @@ public final class ChunkifyConfigScreen extends Screen {
                     maxBackgroundThreads = maxBackgroundThreads >= maximum ? 1 : maxBackgroundThreads + 1;
                     button.setMessage(threadsLabel());
                 }
-        ).bounds(centerX - 110, firstY + 26, 220, 20).build());
+        ).bounds(centerX - 110, firstY + 24, 220, 20).build());
 
         this.addRenderableWidget(Button.builder(
                 queueLabel(),
@@ -61,7 +63,15 @@ public final class ChunkifyConfigScreen extends Screen {
                     };
                     button.setMessage(queueLabel());
                 }
-        ).bounds(centerX - 110, firstY + 52, 220, 20).build());
+        ).bounds(centerX - 110, firstY + 48, 220, 20).build());
+
+        this.addRenderableWidget(Button.builder(
+                preloadLabel(),
+                button -> {
+                    spawnPreloadRadius = spawnPreloadRadius >= 8 ? 0 : spawnPreloadRadius + 1;
+                    button.setMessage(preloadLabel());
+                }
+        ).bounds(centerX - 110, firstY + 72, 220, 20).build());
 
         this.addRenderableWidget(Button.builder(
                 Component.literal("Save"),
@@ -69,16 +79,17 @@ public final class ChunkifyConfigScreen extends Screen {
                     Chunkify.updateConfig(new ChunkifyConfig(
                             backgroundPreparationEnabled,
                             maxBackgroundThreads,
-                            maxQueuedTasks
+                            maxQueuedTasks,
+                            spawnPreloadRadius
                     ));
                     this.minecraft.setScreenAndShow(parent);
                 }
-        ).bounds(centerX - 110, firstY + 88, 105, 20).build());
+        ).bounds(centerX - 110, firstY + 108, 105, 20).build());
 
         this.addRenderableWidget(Button.builder(
                 Component.literal("Cancel"),
                 button -> this.minecraft.setScreenAndShow(parent)
-        ).bounds(centerX + 5, firstY + 88, 105, 20).build());
+        ).bounds(centerX + 5, firstY + 108, 105, 20).build());
     }
 
     private Component backgroundLabel() {
@@ -92,6 +103,15 @@ public final class ChunkifyConfigScreen extends Screen {
 
     private Component queueLabel() {
         return Component.literal("Maximum queued tasks: " + maxQueuedTasks);
+    }
+
+    private Component preloadLabel() {
+        if (spawnPreloadRadius == 0) {
+            return Component.literal("Spawn chunk preload: OFF");
+        }
+
+        int diameter = spawnPreloadRadius * 2 + 1;
+        return Component.literal("Spawn preload: " + diameter + "x" + diameter + " chunks");
     }
 
     @Override

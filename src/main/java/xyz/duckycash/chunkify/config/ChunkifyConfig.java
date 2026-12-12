@@ -13,7 +13,8 @@ import java.util.Properties;
 public record ChunkifyConfig(
         boolean backgroundPreparationEnabled,
         int maxBackgroundThreads,
-        int maxQueuedTasks
+        int maxQueuedTasks,
+        int spawnPreloadRadius
 ) {
     private static final String FILE_NAME = "chunkify.properties";
 
@@ -23,13 +24,14 @@ public record ChunkifyConfig(
 
         maxBackgroundThreads = clamp(maxBackgroundThreads, 1, safeThreadLimit);
         maxQueuedTasks = clamp(maxQueuedTasks, 16, 4096);
+        spawnPreloadRadius = clamp(spawnPreloadRadius, 0, 8);
     }
 
     public static ChunkifyConfig defaults() {
         int processors = Runtime.getRuntime().availableProcessors();
         int threads = Math.max(1, Math.min(4, processors / 2));
 
-        return new ChunkifyConfig(true, threads, 256);
+        return new ChunkifyConfig(true, threads, 256, 2);
     }
 
     public static ChunkifyConfig load() {
@@ -51,7 +53,8 @@ public record ChunkifyConfig(
                         Boolean.toString(defaults.backgroundPreparationEnabled())
                 )),
                 parseInt(properties, "maxBackgroundThreads", defaults.maxBackgroundThreads()),
-                parseInt(properties, "maxQueuedTasks", defaults.maxQueuedTasks())
+                parseInt(properties, "maxQueuedTasks", defaults.maxQueuedTasks()),
+                parseInt(properties, "spawnPreloadRadius", defaults.spawnPreloadRadius())
         );
 
         if (!Files.exists(configPath)) {
@@ -70,6 +73,7 @@ public record ChunkifyConfig(
         );
         properties.setProperty("maxBackgroundThreads", Integer.toString(maxBackgroundThreads));
         properties.setProperty("maxQueuedTasks", Integer.toString(maxQueuedTasks));
+        properties.setProperty("spawnPreloadRadius", Integer.toString(spawnPreloadRadius));
 
         try {
             Files.createDirectories(configPath.getParent());

@@ -1,6 +1,5 @@
 <div align="center">
 
-  <!-- Banner -->
   <img src="https://github.com/DuckyCashy/Chunkify/blob/main/assets/banner.png" width="100%" alt="Chunkify Banner">
 
   <br>
@@ -8,7 +7,7 @@
   ### Minecraft World Optimization
 
   [![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-blue.svg)](LICENSE)
-  [![Minecraft](https://img.shields.io/badge/Minecraft-Java%20Edition-green.svg)](https://www.minecraft.net/)
+  [![Minecraft](https://img.shields.io/badge/Minecraft-26.4%2B-green.svg)](https://www.minecraft.net/)
   [![Modrinth](https://img.shields.io/badge/Modrinth-Chunkify-1bd96a?logo=modrinth&logoColor=white)](https://modrinth.com/mod/chunkify)
   [![Status](https://img.shields.io/badge/Status-In%20Development-orange.svg)](#development-status)
 
@@ -19,6 +18,15 @@
 **Chunkify** is a Minecraft optimization mod focused on improving the internal systems responsible for **world creation, loading, saving, and chunk management**.
 
 The goal is to reduce unnecessary operations, improve resource utilization, and make world-related processes more efficient without changing vanilla gameplay.
+
+## Supported environment
+
+- Minecraft Java Edition **26.4 and newer**, only when the official Fabric toolchain and APIs are available for that version.
+- Fabric Loader.
+- Java 25 for the initial 26.4 target.
+- GPL-3.0-only.
+
+Minecraft 26.3, 26.2, and 26.1 are not supported.
 
 ## Objectives
 
@@ -53,6 +61,8 @@ Improvements to how Minecraft loads existing worlds.
 - Chunk loading priorities.
 - Main-thread workload reduction.
 - Resource initialization.
+
+Spawn chunk preloading is available as an opt-in setting. Its default radius is **0 (disabled)** because eagerly requesting additional FULL chunks can add generation and loading work during startup. It will remain opt-in until its effect on the supported vanilla loading path is demonstrated.
 
 ### World Saving
 
@@ -123,10 +133,6 @@ Chunkify is currently **in development**.
 The optimization categories listed above represent project objectives. Individual optimizations will be implemented and documented as development progresses.
 
 **Not all listed objectives are currently implemented.**
-
-## Compatibility
-
-Supported Minecraft versions and mod loaders will be documented as they are established.
 
 ## Contributing
 

@@ -31,7 +31,10 @@ public record ChunkifyConfig(
         int processors = Runtime.getRuntime().availableProcessors();
         int threads = Math.max(1, Math.min(4, processors / 2));
 
-        return new ChunkifyConfig(true, threads, 256, 2);
+        // Requesting FULL spawn chunks creates additional generation/loading work
+        // during startup. Keep it opt-in until its effect on the critical path
+        // has been measured and validated on the supported game version.
+        return new ChunkifyConfig(true, threads, 256, 0);
     }
 
     public static ChunkifyConfig load() {

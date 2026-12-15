@@ -15,6 +15,9 @@
     ],
     "modmenu": [
       "xyz.duckycash.chunkify.client.ChunkifyModMenu"
+    ],
+    "client": [
+      "xyz.duckycash.chunkify.client.ChunkifyClient"
     ]
   },
   "mixins": [

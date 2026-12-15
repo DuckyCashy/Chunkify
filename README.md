@@ -40,6 +40,12 @@ Chunkify focuses on optimizing existing Minecraft systems rather than introducin
 - **Memory Management:** Reduced unnecessary memory allocations.
 - **Datapack Processing:** More efficient datapack and registry initialization.
 
+## Startup World Preloading
+
+Chunkify is exploring preparation of reusable world-loading resources while Minecraft is starting and the title screen is visible. The intended first target is the last-played singleplayer world, with cancellation and invalidation when the selected save or its datapack/resource inputs change.
+
+This is currently a **design proposal, not an implemented feature**. No hidden integrated server is started and no world save is opened in the background. See [Startup World Preloading](docs/STARTUP_WORLD_PRELOADING.md) for the architecture and safety requirements.
+
 ## Optimization Categories
 
 ### World Creation

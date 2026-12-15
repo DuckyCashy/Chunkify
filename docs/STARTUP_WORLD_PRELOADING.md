@@ -2,103 +2,55 @@
 
 ## Status
 
-**Design proposal — not implemented yet.**
+**Implemented: bounded region-file cache warming.** Reuse of parsed Minecraft world/chunk objects is not implemented.
 
-This document records the intended direction for startup-time world preparation. It does not claim that Chunkify currently preloads a world, retains an integrated server, or reduces time-to-play.
+## What runs during startup
 
-## Goal
+Chunkify registers `ClientLifecycleEvents.CLIENT_STARTED`. Fabric documents this event as occurring when Minecraft is about to tick for the first time, while the splash screen is displayed.
 
-Begin safe, reusable preparation while Minecraft is starting and the title screen is visible, so selecting a singleplayer world can require less repeated initialization.
+If **Background preparation** is enabled, Chunkify creates its bounded background executor and starts a read-only scan of the singleplayer `saves` directory.
 
-The initial target is Minecraft 26.4. Later Minecraft versions may be added only when their official Fabric toolchain and APIs are available.
+The worker:
 
-## Proposed user experience
+1. Inspects each save's `region` directory without acquiring a Minecraft save session.
+2. Selects the save whose region directory contains the most recently modified `.mca` file.
+3. Reads the newest region files first, with a hard aggregate limit of **64 MiB per launch**.
+4. Discards the read buffer after each operation. The operating system may retain the file pages in its filesystem cache for the subsequent vanilla world load.
 
-1. Minecraft starts and Chunkify initializes.
-2. While the title screen is open, Chunkify identifies the most recently played singleplayer world.
-3. Chunkify performs only preparation that is safe before that world is opened.
-4. If the player selects that same world, compatible prepared resources may be reused.
-5. If the player selects another world, the stale preparation is cancelled or discarded and the selected world follows the normal vanilla load path.
+## Safety boundaries
 
-The feature must never open the same save concurrently or bypass vanilla world validation.
+- Files are opened read-only.
+- No `LevelStorage` access session or save lock is acquired.
+- No chunk NBT is parsed, changed, generated, or saved.
+- No integrated server is started.
+- No Java-side duplicate copy of region data is retained.
+- Work runs on Chunkify's bounded, low-priority background executor, not the render/client thread.
+- If no save or region files exist, the task exits without changing anything.
+- An I/O failure for one region file is logged at debug level and does not stop attempts on other files.
 
-## Preparation phases
+Vanilla remains responsible for save validation, datapacks, registries, chunk deserialization, and integrated-server startup.
 
-### Phase A: Safe startup preparation
+## Configuration
 
-Investigate and, where APIs permit, prepare resources that are independent of a live world instance:
+The feature follows the existing **Background preparation** toggle. Turn that setting off to disable the startup task. The worker count and queue limit continue to use the existing bounded executor settings.
 
-- Resolve the last-played world's save directory and metadata.
-- Validate that the save still exists and is eligible for normal loading.
-- Identify datapack/resource inputs that can be read without acquiring a conflicting save lock.
-- Prepare immutable parsing or lookup data only where vanilla permits safe reuse.
-- Keep all work bounded and cancellable.
+## Limitations
 
-No world tick, chunk mutation, player data mutation, or save write is allowed in this phase.
+This is filesystem cache warming, not full world preloading. It does not guarantee that Minecraft will reuse parsed chunk data, and it may provide little or no improvement when:
 
-### Phase B: World-specific preparation
+- The operating system evicts the prefetched pages before the world is selected.
+- The player opens a different save.
+- The storage device is already fast or the relevant files are already cached.
+- Startup I/O competes with other work.
 
-After the player selects a world, compare the selected save identity and relevant inputs with the prepared state.
+The 64 MiB cap intentionally limits extra disk traffic. Increasing it without testing could make startup slower, especially on HDDs.
 
-Potentially reusable work must be validated against the selected world's current datapacks, registry inputs, world settings, and resource-pack state. Any mismatch invalidates the cached preparation and falls back to vanilla initialization.
+## Next engineering stage
 
-### Phase C: Integrated server handoff
+A separate optimization is needed to prepare immutable world-loading inputs and hand them into vanilla's normal load path. That requires tracing the exact Minecraft 26.4 world selection, datapack, registry, and integrated-server creation code. Chunkify must not introduce concurrent save access or bypass vanilla validation to achieve that.
 
-Only investigate this after the first two phases are correct.
+## Verification status
 
-Do not start a hidden integrated server merely to make the title screen appear faster. Do not create two server instances for one save. Do not retain live world objects across an incompatible resource reload. The integrated server must own the save lock and all mutable world state exactly as vanilla expects.
-
-If a safe handoff cannot be demonstrated from the 26.4 implementation, this phase must remain disabled.
-
-## Cancellation and invalidation
-
-Discard prepared state when:
-
-- The player chooses a different world.
-- The last-played save is deleted, moved, or becomes unavailable.
-- Datapacks, resource packs, or world settings no longer match.
-- Minecraft begins shutting down.
-- Preparation fails or exceeds configured resource limits.
-
-Cancellation must not interrupt or corrupt vanilla save operations.
-
-## Resource limits
-
-The eventual implementation should have conservative limits for:
-
-- Worker threads.
-- Queued tasks.
-- Retained memory.
-- Time spent preparing while the title screen is idle.
-
-Prepared data must be released when it is no longer useful. The feature must not starve rendering, input, audio, or other game startup work.
-
-## Initial implementation order
-
-1. Trace Minecraft 26.4's client startup, title-screen, last-played-world selection, datapack preparation, and integrated-server creation paths.
-2. Identify which preparation stages are immutable, thread-safe, and reusable.
-3. Implement one bounded, cancellable preparation stage with a clear invalidation key.
-4. Reuse that result on normal world selection, with vanilla fallback on any mismatch.
-5. Add targeted tests for cancellation, save changes, datapack changes, and failed preparation.
-6. Verify with the official 26.4 Fabric Loom/Gradle build and real singleplayer launch tests.
-
-## Explicit non-goals
-
-- No benchmark or profiling UI.
-- No gameplay content or unrelated GUI.
-- No background world ticking.
-- No concurrent access to a world save.
-- No speculative chunk generation before the selected world is known.
-- No bypassing datapack, registry, or world validation.
-- No weakening save durability or compatibility for speed.
-
-## Verification requirements
-
-The feature is not considered implemented until:
-
-- The 26.4 build succeeds.
-- The same save opens normally with preloading enabled and disabled.
-- Selecting another world safely discards the previous preparation.
-- Changing datapacks or resource packs invalidates incompatible cached state.
-- Cancelling startup or shutting down during preparation leaves the save untouched.
-- World contents and save compatibility remain unchanged.
+- Source implementation committed to the repository.
+- Official Fabric 26.4 client lifecycle hook confirmed in Fabric API documentation.
+- Gradle build and in-game singleplayer tests still need to pass before this feature is considered release-ready.

@@ -8,7 +8,7 @@
 
 Chunkify registers `ClientLifecycleEvents.CLIENT_STARTED`. Fabric documents this event as occurring when Minecraft is about to tick for the first time, while the splash screen is displayed.
 
-If **Background preparation** is enabled, Chunkify creates its bounded background executor and starts a read-only scan of the singleplayer `saves` directory.
+This feature is **disabled by default**. If **Background preparation** is explicitly enabled, Chunkify creates its bounded background executor and starts a read-only scan of the singleplayer `saves` directory.
 
 The worker:
 
@@ -47,7 +47,19 @@ The 64 MiB cap intentionally limits extra disk traffic. Increasing it without te
 
 ## Next engineering stage
 
-A separate optimization is needed to prepare immutable world-loading inputs and hand them into vanilla's normal load path. That requires tracing the exact Minecraft 26.4 world selection, datapack, registry, and integrated-server creation code. Chunkify must not introduce concurrent save access or bypass vanilla validation to achieve that.
+## 26.4 world creation and loading pipeline trace
+
+The 26.4 mappings identify the integrated-server entry points in `net.minecraft.server.integrated.IntegratedServerLoader`:
+
+- `createFreshLevel(...)` constructs a new save through the save-loading path.
+- `loadWorldStem(...)` and `load(...)` build the world stem for an existing save.
+- `recreateWorldData(...)` handles the world-settings recreation path.
+
+`net.minecraft.server.DataPackContents.loadResources(...)` accepts separate background and main-thread executors. Its mapped implementation first obtains the `ReloadableRegistries.LoadResult`, then continues with server resource preparation and data-pack listeners. This means vanilla already has a staged asynchronous resource-loading pipeline; simply moving the whole operation to another executor would be unsafe and would duplicate existing concurrency.
+
+The next implementation target is therefore the registry/resource stage inside `DataPackContents.loadResources`, not save-file reads. Before changing it, the exact 26.4 Loom-remapped bytecode and method descriptors must be inspected so a mixin can preserve the background/apply executor split and error propagation. The current repository does not yet contain that pipeline optimization.
+
+Chunkify must not introduce concurrent save access, reorder dependent registry/tag application, or bypass vanilla validation.
 
 ## Verification status
 

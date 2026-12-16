@@ -34,7 +34,9 @@ public record ChunkifyConfig(
         // Requesting FULL spawn chunks creates additional generation/loading work
         // during startup. Keep it opt-in until its effect on the critical path
         // has been measured and validated on the supported game version.
-        return new ChunkifyConfig(true, threads, 256, 0);
+        // Filesystem cache warming adds disk I/O before the player chooses a world.
+        // Keep it opt-in until measurements show that it helps the actual target save.
+        return new ChunkifyConfig(false, threads, 256, 0);
     }
 
     public static ChunkifyConfig load() {

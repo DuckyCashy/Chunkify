@@ -4,6 +4,9 @@ All notable changes to Chunkify are documented here.
 
 ## Unreleased
 
+### Changed
+- Disabled startup filesystem cache warming by default. It performs additional disk I/O before a world is selected, and no repeatable improvement to the actual world-loading path has been established. Users can still opt in through Background preparation.
+
 ### Added
 - Added startup-time region cache warming. While the Minecraft splash screen is displayed, Chunkify selects the singleplayer save with the newest region-file activity and performs a bounded, read-only prefetch of up to 64 MiB on its background executor.
 - Registered a client lifecycle initializer for startup preparation.

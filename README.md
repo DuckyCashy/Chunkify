@@ -42,7 +42,7 @@ Chunkify focuses on optimizing existing Minecraft systems rather than introducin
 
 ## Startup World Preloading
 
-When Minecraft reaches its client-started lifecycle event, Chunkify starts a bounded background task while the splash screen is displayed. If Background preparation is enabled, it scans singleplayer saves, selects the save with the newest region-file activity, and reads up to **64 MiB** of recent region data to warm the operating system's filesystem cache.
+When Minecraft reaches its client-started lifecycle event, Chunkify starts a bounded background task while the splash screen is displayed. **Background preparation is disabled by default.** If explicitly enabled, it scans singleplayer saves, selects the save with the newest region-file activity, and reads up to **64 MiB** of recent region data to warm the operating system's filesystem cache. This extra disk I/O has no proven benefit yet, so it is opt-in.
 
 This is **read-only filesystem cache warming**, not parsed chunk preloading. It does not open a second save session, start a hidden integrated server, mutate chunks, or write to world data. Vanilla still performs normal world validation and loading when a save is selected. Any reduction in later disk reads depends on the operating system and storage device; a faster load is not guaranteed.
 

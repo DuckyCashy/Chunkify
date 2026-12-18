@@ -66,3 +66,37 @@ Chunkify must not introduce concurrent save access, reorder dependent registry/t
 - Source implementation committed to the repository.
 - Official Fabric 26.4 client lifecycle hook confirmed in Fabric API documentation.
 - Gradle build and in-game singleplayer tests still need to pass before this feature is considered release-ready.
+
+
+## 26.4 pipeline details verified on 2026-12-18
+
+The current 26.4 mapping index exposes these exact public entry points on `IntegratedServerLoader`:
+
+- `createFreshLevel(String, LevelSettings, WorldOptions, Function<HolderLookup.Provider, WorldDimensions>, Screen)`
+- `createLevelFromExistingSettings(LevelStorage.Session, ReloadableServerResources, LayeredRegistryAccess<RegistryLayer>, LevelDataAndDimensions.WorldDataAndGenSettings, Optional<GameRules>)`
+- `startNewWorld(LevelStorage.Session, DataPackContents, CombinedDynamicRegistries<ServerDynamicRegistryType>, ParsedSaveProperties.PropertiesAndSettings, Optional<GameRules>)`
+
+It also exposes private context suppliers for `createFreshLevel`, `loadWorldStem`, and `recreateWorldData`. These are important boundaries because save-session ownership, validation, and world-data reconstruction happen around these calls. Chunkify must not bypass them.
+
+The 26.4 mapping for `DataPackContents.loadResources` confirms the two-executor contract:
+
+```java
+static CompletableFuture<DataPackContents> loadResources(
+    ResourceManager resourceManager,
+    LayeredRegistryAccess<RegistryLayer> contextLayers,
+    List<Registry.PendingTags<?>> updatedContextTags,
+    FeatureFlagSet enabledFeatures,
+    Commands.CommandSelection commandSelection,
+    PermissionSet functionCompilationPermissions,
+    Executor backgroundExecutor,
+    Executor mainThreadExecutor
+)
+```
+
+The mapped continuation chain includes registry-load completion, construction of reloadable resources, and final `DataPackContents` creation. The mapping index confirms method boundaries and descriptors, but does not provide method bodies or prove which individual operations are safe to parallelize. No executor substitution or registry-order change is justified from signatures alone.
+
+## Current implementation decision
+
+No new world-loading mixin has been added from mapping metadata alone. The next required evidence is the actual 26.4 Loom-remapped bytecode/source for `ReloadableServerRegistries`, `DataPackContents`, and `IntegratedServerLoader`, including invocation order and executor handoffs. A candidate optimization must be attached to a proven independent operation, retain the vanilla prepare/apply executor split, and preserve exceptional completion and resource closure.
+
+Mapping reference: https://mappings.relativitymc.org/26.4/net/minecraft/server/integrated/IntegratedServerLoader.html and https://mappings.relativitymc.org/26.4/net/minecraft/server/DataPackContents.html

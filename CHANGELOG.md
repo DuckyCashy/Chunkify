@@ -4,6 +4,9 @@ All notable changes to Chunkify are documented here.
 
 ## Unreleased
 
+### Engineering notes
+- Expanded the 26.4 world creation and datapack-loading trace with exact mapped entry-point signatures and executor boundaries. No speculative pipeline mixin was added without bytecode-level dependency evidence.
+
 ### Changed
 - Disabled startup filesystem cache warming by default. It performs additional disk I/O before a world is selected, and no repeatable improvement to the actual world-loading path has been established. Users can still opt in through Background preparation.
 
